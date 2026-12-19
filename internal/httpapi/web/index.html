@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Resource Booking — бронирование ресурсов</title>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Resource Booking — главная"><span class="brand-mark" aria-hidden="true">R</span><span><strong>Resource Booking</strong><small>Система бронирования</small></span></a>
+    <nav aria-label="Разделы">
+      <button class="nav active" data-view="schedule" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Расписание</button>
+      <button class="nav" data-view="resources"><span class="nav-icon" aria-hidden="true">▤</span>Ресурсы</button>
+      <button class="nav" data-view="bookings"><span class="nav-icon" aria-hidden="true">▧</span>Бронирования</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <a class="api-link" href="/swagger/index.html" target="_blank" rel="noopener">Документация API <span aria-hidden="true">↗</span></a>
+      <div id="connection" class="connection"><span class="status-dot"></span><span>Подключение…</span></div>
+    </div>
+  </aside>
+  <main class="workspace">
+    <header class="page-header">
+      <div><p class="eyebrow">Управление ресурсами</p><h1 id="page-title">Расписание</h1><p id="page-subtitle">Выберите дату и найдите подходящее время.</p></div>
+      <div class="header-actions"><button id="refresh" class="btn secondary" type="button">↻ Обновить</button><button id="primary-action" class="btn primary" type="button">＋ Новое бронирование</button></div>
+    </header>
+    <div id="feedback" class="feedback" role="status" hidden></div>
+    <section class="stats" aria-label="Сводка">
+      <article class="stat"><span>Всего ресурсов</span><strong id="stat-resources">—</strong><small>В каталоге</small></article>
+      <article class="stat"><span>Всего бронирований</span><strong id="stat-bookings">—</strong><small>В базе данных</small></article>
+      <article class="stat accent"><span>На выбранную дату</span><strong id="stat-day">—</strong><small id="stat-date">Расписание</small></article>
+    </section>
+    <section id="schedule-view" class="view">
+      <div class="panel">
+        <div class="panel-header"><div><h2>Календарь ресурсов</h2><p>Занятые интервалы показаны на шкале. Нажмите на бронь для просмотра и изменения.</p></div><span class="legend"><span></span> Занято</span></div>
+        <div class="toolbar schedule-toolbar">
+          <div class="date-controls"><button class="btn icon-btn" id="day-prev" aria-label="Предыдущий день">‹</button><input type="date" id="schedule-date" aria-label="Дата расписания"><button class="btn icon-btn" id="day-next" aria-label="Следующий день">›</button><button class="btn secondary" id="day-today">Сегодня</button></div>
+          <label class="filter-label"><span>Ресурс</span><select id="schedule-resource" aria-label="Фильтр по ресурсу"><option value="">Все ресурсы</option></select></label>
+        </div>
+        <div class="calendar-scroll" tabindex="0" aria-label="Календарь с горизонтальной прокруткой">
+          <div id="calendar" class="calendar" aria-live="polite"></div>
+        </div>
+        <p class="panel-footnote">Время показано в часовом поясе устройства. Свободные интервалы можно выбрать в форме бронирования.</p>
+      </div>
+      <div class="panel"><div class="panel-header"><div><h2>Бронирования на дату</h2><p id="schedule-bookings-caption"></p></div><button type="button" class="btn text-btn" data-view="bookings">Все бронирования →</button></div><div id="day-bookings"></div></div>
+    </section>
+    <section id="resources-view" class="view" hidden>
+      <div class="panel"><div class="panel-header"><div><h2>Каталог ресурсов</h2><p>Создавайте аудитории, оборудование и рабочие места.</p></div></div>
+        <div class="toolbar"><input class="search" type="search" id="resource-search" placeholder="Поиск по названию или описанию" aria-label="Поиск ресурсов"><select id="resource-type" aria-label="Тип ресурса"><option value="">Все типы</option><option value="room">Аудитории</option><option value="equipment">Оборудование</option><option value="workspace">Рабочие места</option></select></div>
+        <div id="resource-grid" class="resource-grid"></div>
+      </div>
+    </section>
+    <section id="bookings-view" class="view" hidden>
+      <div class="panel"><div class="panel-header"><div><h2>Все бронирования</h2><p>Управляйте существующими записями и отменяйте бронирования.</p></div></div>
+        <div class="toolbar"><input class="search" type="search" id="booking-search" placeholder="Имя пользователя или ресурс" aria-label="Поиск бронирований"><select id="booking-resource" aria-label="Ресурс"><option value="">Все ресурсы</option></select><label class="filter-label"><span>Дата</span><input id="booking-date" type="date" aria-label="Дата бронирования"></label><button id="clear-filters" class="btn secondary">Сбросить</button></div>
+        <div id="booking-table"></div>
+      </div>
+    </section>
+    <footer>Resource Booking System <span>•</span> Satbayev University</footer>
+  </main>
+</div>
+<dialog id="resource-dialog">
+  <form id="resource-form">
+    <div class="dialog-heading"><div><p class="eyebrow">Каталог</p><h2 id="resource-dialog-title">Новый ресурс</h2></div><button class="close-btn" type="button" data-close="resource-dialog" aria-label="Закрыть">×</button></div>
+    <div class="form-body">
+      <label>Название<input required maxlength="120" name="name" placeholder="Например, Аудитория 305"></label>
+      <label>Тип<select name="type" required><option value="room">Аудитория</option><option value="equipment">Оборудование</option><option value="workspace">Рабочее место</option></select></label>
+      <label>Описание<textarea maxlength="1000" name="description" rows="3" placeholder="Вместимость, характеристики или расположение"></textarea></label>
+      <div class="dialog-error" role="alert" hidden></div>
+    </div>
+    <div class="dialog-actions"><button type="button" class="btn secondary" data-close="resource-dialog">Отмена</button><button type="submit" class="btn primary">Сохранить ресурс</button></div>
+  </form>
+</dialog>
+<dialog id="booking-dialog">
+  <form id="booking-form">
+    <div class="dialog-heading"><div><p class="eyebrow">Расписание</p><h2 id="booking-dialog-title">Новое бронирование</h2></div><button class="close-btn" type="button" data-close="booking-dialog" aria-label="Закрыть">×</button></div>
+    <div class="form-body">
+      <label>Ресурс<select name="resource_id" required></select></label>
+      <label>Имя пользователя<input required maxlength="120" name="user_name" placeholder="Введите имя"></label>
+      <div class="form-row"><label>Начало<input type="datetime-local" name="start_time" required></label><label>Окончание<input type="datetime-local" name="end_time" required></label></div>
+      <p class="form-hint" id="booking-hint">Выберите свободный интервал. Сервер проверит пересечения.</p>
+      <div class="dialog-error" role="alert" hidden></div>
+    </div>
+    <div class="dialog-actions"><button type="button" class="btn secondary" data-close="booking-dialog">Отмена</button><button type="submit" class="btn primary">Сохранить бронь</button></div>
+  </form>
+</dialog>
+</body>
+</html>
