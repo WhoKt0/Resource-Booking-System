@@ -52,3 +52,54 @@ func (s *ResourceService) Update(ctx context.Context, r domain.Resource) (domain
 func (s *ResourceService) Delete(ctx context.Context, id int64) error {
 	return s.repo.DeleteResource(ctx, id)
 }
+
+type BookingService struct {
+	repo      domain.BookingRepository
+	resources domain.ResourceRepository
+}
+
+func NewBooking(repo domain.BookingRepository, resources domain.ResourceRepository) *BookingService {
+	return &BookingService{repo: repo, resources: resources}
+}
+func validateBooking(b *domain.Booking) error {
+	b.UserName = strings.TrimSpace(b.UserName)
+	if b.ResourceID <= 0 {
+		return fmt.Errorf("%w: resource_id must be positive", domain.ErrInvalid)
+	}
+	if b.UserName == "" || utf8.RuneCountInString(b.UserName) > 120 {
+		return fmt.Errorf("%w: user_name must contain 1–120 characters", domain.ErrInvalid)
+	}
+	if b.StartTime.IsZero() || b.EndTime.IsZero() || !b.EndTime.After(b.StartTime) {
+		return fmt.Errorf("%w: end_time must be later than start_time", domain.ErrInvalid)
+	}
+	b.StartTime = b.StartTime.UTC()
+	b.EndTime = b.EndTime.UTC()
+	return nil
+}
+func (s *BookingService) Create(ctx context.Context, b domain.Booking) (domain.Booking, error) {
+	if e := validateBooking(&b); e != nil {
+		return domain.Booking{}, e
+	}
+	if _, e := s.resources.GetResource(ctx, b.ResourceID); e != nil {
+		return domain.Booking{}, e
+	}
+	return s.repo.CreateBooking(ctx, b)
+}
+func (s *BookingService) List(ctx context.Context) ([]domain.Booking, error) {
+	return s.repo.ListBookings(ctx)
+}
+func (s *BookingService) Get(ctx context.Context, id int64) (domain.Booking, error) {
+	return s.repo.GetBooking(ctx, id)
+}
+func (s *BookingService) Update(ctx context.Context, b domain.Booking) (domain.Booking, error) {
+	if e := validateBooking(&b); e != nil {
+		return domain.Booking{}, e
+	}
+	if _, e := s.resources.GetResource(ctx, b.ResourceID); e != nil {
+		return domain.Booking{}, e
+	}
+	return s.repo.UpdateBooking(ctx, b)
+}
+func (s *BookingService) Delete(ctx context.Context, id int64) error {
+	return s.repo.DeleteBooking(ctx, id)
+}
