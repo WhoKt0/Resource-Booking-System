@@ -1,0 +1,144 @@
+Verified at 2026-12-21T22:14:02+05:00
+go version go1.23.12 linux/amd64
+PostgreSQL 17.12 (disposable local test database)
+Base origin/main c830c66
+Tested a local merge of feature/business-logic-tests b86d272 and origin/feature/web-interface-docs c1cbc21.
+The web branch supplies the assets required by the router go:embed directive.
+TEST_DATABASE_URL was set for the integration test.
+
+$ go test -count=1 -v ./...
+?   	resource-booking/cmd/migrate	[no test files]
+?   	resource-booking/cmd/server	[no test files]
+?   	resource-booking/internal/config	[no test files]
+?   	resource-booking/internal/domain	[no test files]
+?   	resource-booking/internal/postgres	[no test files]
+?   	resource-booking/migrations	[no test files]
+=== RUN   TestAPIWithPostgreSQL
+[GIN] 2026/12/21 - 22:15:00 | 200 |    2.398907ms |       192.0.2.1 | GET      "/api/resources"
+[GIN] 2026/12/21 - 22:15:00 | 201 |    2.020591ms |       192.0.2.1 | POST     "/api/resources"
+[GIN] 2026/12/21 - 22:15:00 | 200 |    1.266285ms |       192.0.2.1 | GET      "/api/resources/1"
+[GIN] 2026/12/21 - 22:15:00 | 200 |    3.211451ms |       192.0.2.1 | PUT      "/api/resources/1"
+[GIN] 2026/12/21 - 22:15:00 | 400 |      76.091µs |       192.0.2.1 | PUT      "/api/resources/1"
+Error #01: invalid input: type must be room, equipment or workspace
+[GIN] 2026/12/21 - 22:15:00 | 400 |       6.639µs |       192.0.2.1 | POST     "/api/resources"
+Error #01: invalid input: name must contain 1–120 characters
+[GIN] 2026/12/21 - 22:15:00 | 404 |     507.772µs |       192.0.2.1 | GET      "/api/resources/999"
+Error #01: record not found
+[GIN] 2026/12/21 - 22:15:00 | 201 |      3.4854ms |       192.0.2.1 | POST     "/api/bookings"
+[GIN] 2026/12/21 - 22:15:00 | 409 |    2.342494ms |       192.0.2.1 | POST     "/api/bookings"
+Error #01: booking overlaps or resource has bookings: resource already booked for this interval
+[GIN] 2026/12/21 - 22:15:00 | 201 |    3.566606ms |       192.0.2.1 | POST     "/api/bookings"
+[GIN] 2026/12/21 - 22:15:00 | 400 |      16.717µs |       192.0.2.1 | POST     "/api/bookings"
+Error #01: invalid input: end_time must be later than start_time
+[GIN] 2026/12/21 - 22:15:00 | 404 |     530.136µs |       192.0.2.1 | POST     "/api/bookings"
+Error #01: record not found
+[GIN] 2026/12/21 - 22:15:00 | 200 |    2.962125ms |       192.0.2.1 | GET      "/api/bookings"
+[GIN] 2026/12/21 - 22:15:00 | 200 |     937.209µs |       192.0.2.1 | GET      "/api/bookings/1"
+[GIN] 2026/12/21 - 22:15:00 | 400 |      23.244µs |       192.0.2.1 | PUT      "/api/bookings/1"
+Error #01: invalid input: end_time must be later than start_time
+[GIN] 2026/12/21 - 22:15:00 | 409 |    2.704326ms |       192.0.2.1 | PUT      "/api/bookings/1"
+Error #01: booking overlaps or resource has bookings: resource already booked for this interval
+[GIN] 2026/12/21 - 22:15:00 | 200 |    7.343746ms |       192.0.2.1 | PUT      "/api/bookings/1"
+[GIN] 2026/12/21 - 22:15:00 | 409 |    2.310037ms |       192.0.2.1 | DELETE   "/api/resources/1"
+Error #01: booking overlaps or resource has bookings: delete bookings before deleting resource
+[GIN] 2026/12/21 - 22:15:00 | 201 |    5.399396ms |       192.0.2.1 | POST     "/api/bookings"
+[GIN] 2026/12/21 - 22:15:00 | 409 |   14.964935ms |       192.0.2.1 | POST     "/api/bookings"
+Error #01: booking overlaps or resource has bookings: resource already booked for this interval
+[GIN] 2026/12/21 - 22:15:00 | 201 |    5.410721ms |       192.0.2.1 | POST     "/api/resources"
+[GIN] 2026/12/21 - 22:15:00 | 201 |    7.155719ms |       192.0.2.1 | POST     "/api/bookings"
+[GIN] 2026/12/21 - 22:15:00 | 200 |     2.02942ms |       192.0.2.1 | GET      "/api/bookings"
+[GIN] 2026/12/21 - 22:15:00 | 204 |    4.032133ms |       192.0.2.1 | DELETE   "/api/bookings/1"
+[GIN] 2026/12/21 - 22:15:00 | 204 |    2.006909ms |       192.0.2.1 | DELETE   "/api/bookings/3"
+[GIN] 2026/12/21 - 22:15:00 | 204 |      853.38µs |       192.0.2.1 | DELETE   "/api/bookings/4"
+[GIN] 2026/12/21 - 22:15:00 | 204 |    1.025244ms |       192.0.2.1 | DELETE   "/api/bookings/6"
+[GIN] 2026/12/21 - 22:15:00 | 404 |     678.334µs |       192.0.2.1 | GET      "/api/bookings/1"
+Error #01: record not found
+[GIN] 2026/12/21 - 22:15:00 | 204 |    2.137824ms |       192.0.2.1 | DELETE   "/api/resources/1"
+[GIN] 2026/12/21 - 22:15:00 | 204 |    1.207411ms |       192.0.2.1 | DELETE   "/api/resources/2"
+[GIN] 2026/12/21 - 22:15:00 | 200 |      48.524µs |       192.0.2.1 | GET      "/swagger/openapi.json"
+[GIN] 2026/12/21 - 22:15:00 | 200 |      14.353µs |       192.0.2.1 | GET      "/health"
+--- PASS: TestAPIWithPostgreSQL (0.17s)
+=== RUN   TestInternalErrorResponse
+2026/12/21 22:15:00 ERROR request failed error="database offline: internal details" method=GET path=/api/resources
+[GIN] 2026/12/21 - 22:15:00 | 500 |       68.23µs |       192.0.2.1 | GET      "/api/resources"
+Error #01: database offline: internal details
+--- PASS: TestInternalErrorResponse (0.00s)
+=== RUN   TestRESTClientErrors
+=== RUN   TestRESTClientErrors/invalid_ID
+[GIN] 2026/12/21 - 22:15:00 | 400 |     105.526µs |       192.0.2.1 | GET      "/api/resources/0"
+Error #01: invalid input: id must be a positive integer
+=== RUN   TestRESTClientErrors/malformed_JSON
+[GIN] 2026/12/21 - 22:15:00 | 400 |      18.975µs |       192.0.2.1 | POST     "/api/resources"
+Error #01: invalid input: malformed body or invalid field type
+=== RUN   TestRESTClientErrors/unknown_field
+[GIN] 2026/12/21 - 22:15:00 | 400 |      25.776µs |       192.0.2.1 | POST     "/api/resources"
+Error #01: invalid input: malformed body or invalid field type
+=== RUN   TestRESTClientErrors/trailing_JSON
+[GIN] 2026/12/21 - 22:15:00 | 400 |      15.946µs |       192.0.2.1 | POST     "/api/resources"
+Error #01: invalid input: expected one JSON object
+=== RUN   TestRESTClientErrors/invalid_timestamp
+[GIN] 2026/12/21 - 22:15:00 | 400 |      19.042µs |       192.0.2.1 | POST     "/api/bookings"
+Error #01: invalid input: malformed body or invalid field type
+=== RUN   TestRESTClientErrors/unknown_route
+[GIN] 2026/12/21 - 22:15:00 | 404 |       3.852µs |       192.0.2.1 | GET      "/api/missing"
+Error #01: record not found
+=== RUN   TestRESTClientErrors/unsupported_method
+[GIN] 2026/12/21 - 22:15:00 | 405 |      15.244µs |       192.0.2.1 | PATCH    "/api/resources/1"
+--- PASS: TestRESTClientErrors (0.00s)
+    --- PASS: TestRESTClientErrors/invalid_ID (0.00s)
+    --- PASS: TestRESTClientErrors/malformed_JSON (0.00s)
+    --- PASS: TestRESTClientErrors/unknown_field (0.00s)
+    --- PASS: TestRESTClientErrors/trailing_JSON (0.00s)
+    --- PASS: TestRESTClientErrors/invalid_timestamp (0.00s)
+    --- PASS: TestRESTClientErrors/unknown_route (0.00s)
+    --- PASS: TestRESTClientErrors/unsupported_method (0.00s)
+=== RUN   TestEmbeddedWebClient
+[GIN] 2026/12/21 - 22:15:00 | 200 |      16.221µs |       192.0.2.1 | GET      "/"
+[GIN] 2026/12/21 - 22:15:00 | 200 |      39.216µs |       192.0.2.1 | GET      "/web/app.css"
+[GIN] 2026/12/21 - 22:15:00 | 200 |      99.288µs |       192.0.2.1 | GET      "/web/app.js"
+--- PASS: TestEmbeddedWebClient (0.00s)
+PASS
+ok  	resource-booking/internal/httpapi	0.184s
+=== RUN   TestResourceValidation
+=== RUN   TestResourceValidation/valid
+=== RUN   TestResourceValidation/maximum_lengths
+=== RUN   TestResourceValidation/empty_name
+=== RUN   TestResourceValidation/long_name
+=== RUN   TestResourceValidation/invalid_type
+=== RUN   TestResourceValidation/long_description
+--- PASS: TestResourceValidation (0.00s)
+    --- PASS: TestResourceValidation/valid (0.00s)
+    --- PASS: TestResourceValidation/maximum_lengths (0.00s)
+    --- PASS: TestResourceValidation/empty_name (0.00s)
+    --- PASS: TestResourceValidation/long_name (0.00s)
+    --- PASS: TestResourceValidation/invalid_type (0.00s)
+    --- PASS: TestResourceValidation/long_description (0.00s)
+=== RUN   TestBookingValidation
+=== RUN   TestBookingValidation/valid
+=== RUN   TestBookingValidation/zero_resource
+=== RUN   TestBookingValidation/empty_name
+=== RUN   TestBookingValidation/long_name
+=== RUN   TestBookingValidation/reversed
+=== RUN   TestBookingValidation/same_time
+=== RUN   TestBookingValidation/missing_start
+=== RUN   TestBookingValidation/missing_end
+--- PASS: TestBookingValidation (0.00s)
+    --- PASS: TestBookingValidation/valid (0.00s)
+    --- PASS: TestBookingValidation/zero_resource (0.00s)
+    --- PASS: TestBookingValidation/empty_name (0.00s)
+    --- PASS: TestBookingValidation/long_name (0.00s)
+    --- PASS: TestBookingValidation/reversed (0.00s)
+    --- PASS: TestBookingValidation/same_time (0.00s)
+    --- PASS: TestBookingValidation/missing_start (0.00s)
+    --- PASS: TestBookingValidation/missing_end (0.00s)
+=== RUN   TestMissingResource
+--- PASS: TestMissingResource (0.00s)
+=== RUN   TestConflictPropagation
+--- PASS: TestConflictPropagation (0.00s)
+PASS
+ok  	resource-booking/internal/service	0.006s
+
+HTTP demo on the same merged sources, with a fresh PostgreSQL database
+and the project migration applied. All eight response statuses, Location
+headers and JSON bodies were verified. The observed responses are in
+docs/demo-results.json.
