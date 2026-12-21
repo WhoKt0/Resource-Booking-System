@@ -16,7 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-//go:embed web/*
+//go:embed swagger/* web/*
 var assets embed.FS
 
 type Handler struct {
@@ -39,6 +39,23 @@ func NewRouter(resources *service.ResourceService, bookings *service.BookingServ
 	r.GET("/", webAsset("index.html", "text/html; charset=utf-8"))
 	r.GET("/web/app.css", webAsset("app.css", "text/css; charset=utf-8"))
 	r.GET("/web/app.js", webAsset("app.js", "application/javascript; charset=utf-8"))
+	r.GET("/swagger", func(c *gin.Context) { c.Redirect(http.StatusTemporaryRedirect, "/swagger/index.html") })
+	r.GET("/swagger/*file", func(c *gin.Context) {
+		f := strings.TrimPrefix(c.Param("file"), "/")
+		if f == "" {
+			f = "index.html"
+		}
+		b, e := assets.ReadFile("swagger/" + f)
+		if e != nil {
+			fail(c, domain.ErrNotFound)
+			return
+		}
+		typ := map[string]string{"index.html": "text/html; charset=utf-8", "openapi.json": "application/json", "swagger-ui.css": "text/css", "swagger-ui-bundle.js": "application/javascript", "LICENSE": "text/plain"}[f]
+		if typ == "" {
+			typ = "application/octet-stream"
+		}
+		c.Data(http.StatusOK, typ, b)
+	})
 	a := r.Group("/api")
 	a.POST("/resources", h.createResource)
 	a.GET("/resources", h.listResources)
